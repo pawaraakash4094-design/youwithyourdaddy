@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Love ❤️</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body{
+    overflow:hidden;
+}
+
+/* VIDEO BACKGROUND */
+video{
+    position:fixed;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    z-index:-2;
+}
+
+/* DARK OVERLAY */
+.overlay{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    z-index:-1;
+}
+
+/* CENTER */
+.center{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    height:100vh;
+    color:white;
+    text-align:center;
+}
+
+/* LOCK SCREEN */
+input{
+    padding:12px;
+    font-size:18px;
+    border-radius:10px;
+    border:none;
+    margin-top:10px;
+    text-align:center;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:25px;
+    background:linear-gradient(45deg,#ff4d6d,#ff758c);
+    color:white;
+    margin-top:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+/* GALLERY */
+#gallery{
+    display:none;
+    padding:20px;
+    overflow:auto;
+    height:100vh;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+}
+
+.card{
+    border-radius:15px;
+    overflow:hidden;
+    cursor:pointer;
+    position:relative;
+}
+
+.card img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+    transition:0.5s;
+}
+
+.card:hover img{
+    transform:scale(1.2);
+}
+
+/* POPUP */
+.popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    transition:0.4s;
+}
+
+.popup.show{
+    transform:translate(-50%,-50%) scale(1);
+}
+
+/* GIFT */
+#gift{
+    display:none;
+    text-align:center;
+    margin-top:20px;
+}
+
+.gift{
+    font-size:70px;
+    animation: bounce 1s infinite;
+    cursor:pointer;
+}
+
+@keyframes bounce{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-15px)}
+}
+
+/* FINAL */
+#final{
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<video autoplay muted loop>
+<source src="https://video.cartoonsworld.vip/vid1/Big%20Hero%206.mp4">
+</video>
+
+<div class="overlay"></div>
+
+<audio id="music" loop>
+<source src="123.mp3">
+</audio>
+
+<!-- LOCK -->
+<div id="lock" class="center">
+    <h1>🔒 Enter Password</h1>
+    <input type="password" id="pass" placeholder="LUST">
+    <button onclick="unlock()">Unlock ❤️</button>
+</div>
+
+<!-- GALLERY -->
+<div id="gallery">
+    <h2 style="color:white;text-align:center;">From Your Daddy 🤤💖</h2>
+    <div class="grid" id="grid"></div>
+
+    <div id="gift">
+        <div class="gift" onclick="openGift()">🎁</div>
+        <p style="color:white;">In last,there is question for you❤️</p>
+    </div>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+    <p id="msg"></p>
+    <button onclick="closePopup()">Close ❤️</button>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="center">
+    <h1>So,are you serving your🍑 to your daddy's 🍆?</h1>
+    <button onclick="yes()">YES 💖</button>
+    <button id="noBtn" onmouseover="moveNo()">NO 😏</button>
+</div>
+
+<script>
+
+let clicked = 0;
+
+const images = [
+"https://66.media.tumblr.com/9be5bdb370b9da1042b1d51c789a0001/tumblr_na764zFRdH1si8swao1_500.gif",
+"https://egl.phncdn.com/gif/40917071.gif?validfrom=1762923600&validto=4891363200&hash=vwytxlXEtH5%2BAk4L%2Fe5kFcslJlc%3D",
+"https://66.media.tumblr.com/b7e094f10cd93621d0d0268b7e719663/tumblr_p3ppdqHy4j1wl2cm3o1_500.gif",
+"https://66.media.tumblr.com/610ebd836606341b001afa6412ef224c/tumblr_p7orzkkBSb1xqr2fio1_250.gif",
+"https://imagex1.sx.cdn.live/images/pinporn/2018/12/12/20346210.gif?width=460",
+"https://lh6.googleusercontent.com/proxy/4pOGMvId0mKxSf4yVej8mp4qxUoFJ_v5vDE2y0Or5iNv3HiZMT6Hs9mSoq5x4b7dKaWuUKczSTFieIOrGXoqO7vIcPxq7IIT4c2kMwialA5o-heUHCbb_Rau",
+"https://66.media.tumblr.com/5162cf524906bd09c175a5ca2fbe0c06/tumblr_owfluw0QrB1wa7h8bo1_500.gif",
+"https://egl.phncdn.com/gif/49547951.gif?validfrom=1762923600&validto=4891363200&hash=9NxrTMuS%2B84rrsa06eKXjO0yWEI%3D"
+];
+
+const messages = [
+"I spit in your mouth and face to show that,I owns you babe💦",
+"I love to fuck your sexy mouth and cum in to it because evry drope my sperm and evry inches of my cock💦 belongs to you only",
+"I rim 😋 your sexy hole because i like to eat that testy ass🍑",
+"its too much baby,your daddy want to drink your milk..please feed your daddy.",
+"Now your daddy realy wanted to ride his bitch hardly....🤤",
+"I reall love how small you are to lift and fuck....bae",
+"I really want to control you and fuck you,by laying on your hot slim and sexy body",
+"I am gonna punish you by spanking while fuck you because you are taking longer to surrender your self to me💘"
+];
+
+// CREATE CARDS
+const grid = document.getElementById("grid");
+
+images.forEach((img,i)=>{
+    let div = document.createElement("div");
+    div.className="card";
+    div.innerHTML=`<img src="${img}">`;
+    div.onclick=()=>showMsg(i);
+    grid.appendChild(div);
+});
+
+// FUNCTIONS
+
+function unlock(){
+    let p = document.getElementById("pass").value;
+    if(p==="LUST"){
+        document.getElementById("lock").style.display="none";
+        document.getElementById("gallery").style.display="block";
+        document.getElementById("music").play();
+    } else{
+        alert("Wrong Password 😢");
+    }
+}
+
+function showMsg(i){
+    document.getElementById("popup").classList.add("show");
+    document.getElementById("msg").innerText = messages[i];
+    clicked++;
+
+    if(clicked===8){
+        document.getElementById("gift").style.display="block";
+    }
+}
+
+function closePopup(){
+    document.getElementById("popup").classList.remove("show");
+}
+
+function openGift(){
+    document.getElementById("gallery").style.display="none";
+    document.getElementById("final").style.display="flex";
+}
+
+function yes(){
+    window.location.href="tel:91688660245";
+}
+
+function moveNo(){
+    let btn = document.getElementById("noBtn");
+    btn.style.position="absolute";
+    btn.style.top = Math.random()*80+"%";
+    btn.style.left = Math.random()*80+"%";
+}
+
+</script>
+
+</body>
+</html>
